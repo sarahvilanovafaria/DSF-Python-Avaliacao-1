@@ -1,0 +1,169 @@
+'''
+2 - Desenvolva um programa em Python utilizando orientação a objetos para simular o funcionamento de um
+carrinho de compras.
+Crie uma classe chamada Produto, com atributos privados __nome, __preco __descrição e __quantidade, e
+implemente métodos públicos para acessar e modificar esses dados de forma segura (getters e setters).
+Em seguida, implemente a classe CarrinhoDeCompras, que armazena uma lista de objetos Produto e oferece
+funcionalidades para adicionar produtos, remover produtos pelo nome, calcular o valor total da compra e
+exibir os itens do carrinho com suas respectivas informações.
+O programa principal deve apresentar um menu interativo no console, permitindo ao usuário realizar
+operações como incluir e excluir produtos, visualizar o conteúdo do carrinho e consultar o total da compra.
+Utilize boas práticas de encapsulamento e organização orientada a objetos para garantir a integridade dos
+dados
+'''
+
+def validar_string(valor, nome_campo):#funcao reutilizavel para validar string
+    if not isinstance(valor, str):
+        raise TypeError(f"{nome_campo} deve ser um texto válido.") #entrada que não é string
+    valor_limpo = valor.strip().lower()
+    if not valor_limpo:
+        raise ValueError(f"{nome_campo} não pode ser vazio.") #entrada que é vazia
+    return valor_limpo
+
+def validar_numerico(valor, nome_campo, tipo_esperado, minimo=1): #funcao reutilizavel para validar numeros
+    if not isinstance(valor, tipo_esperado): #entrada que não é um número
+        tipo_str = "inteiro" if tipo_esperado == int else "numérico"
+        raise TypeError(f"{nome_campo} deve ser um valor do tipo {tipo_str}.") 
+    if valor < minimo: #entrada que não é um número positivo
+        raise ValueError(f"{nome_campo} não pode ser menor que {minimo}.")
+    return valor
+
+#classe Produto do programa
+class Produto:
+    def __init__(self, nome, preco, descricao, quantidade):
+        # usando os setters no construtor para a validação funcionar
+        self.nome = nome
+        self.preco = preco
+        self.descricao = descricao
+        self.quantidade = quantidade
+
+#metodos publicos getters (acessar) e setters (modificar) para os atributos privados
+
+    @property #metodos get e set para nome
+    def nome(self):
+        return self.__nome
+
+    @nome.setter
+    def nome(self, valor):
+        self.__nome = validar_string(valor, "O nome do produto")
+
+    @property #metodos get e set para preco
+    def preco(self):
+        return self.__preco
+
+    @preco.setter
+    def preco(self, valor):
+        self.__preco = float(validar_numerico(valor, "O preço do produto", (int, float)))
+
+    @property #metodos get e set para descricao
+    def descricao(self):
+        return self.__descricao
+
+    @descricao.setter
+    def descricao(self, valor):
+        self.__descricao = validar_string(valor, "A descrição do produto")
+
+    @property #metodos get e set para quantidade
+    def quantidade(self):
+        return self.__quantidade
+
+    @quantidade.setter
+    def quantidade(self, valor):
+        self.__quantidade = validar_numerico(valor, "A quantidade do produto", int)
+
+#classe carrinho de compras do programa
+class CarrinhoDeCompras:
+    def __init__(self):
+        self.__produtos = [] #lista de produtos no carrinho de compras
+
+    def adicionar_produto(self, produto: Produto):
+        for p in self.__produtos:
+            if p.nome == produto.nome: #se o produto já existir, atualiza a quantidade
+                p.quantidade += produto.quantidade
+                print(f"Quantidade de {produto.nome.capitalize()} atualizada para {p.quantidade}.")
+                return
+
+        self.__produtos.append(produto) #adiciona produto novo
+        print(f"{produto.nome.capitalize()} adicionado ao carrinho de compras.")
+
+    def remover_produto(self, nome_produto: str):
+        nome_limpo = validar_string(nome_produto, "O nome do produto") #padroniza a entrada
+
+        for p in self.__produtos: #antes de remover verifica se o produto existe na lista
+            if p.nome == nome_limpo:
+                self.__produtos.remove(p)
+                print(f"{p.nome.capitalize()} removido do carrinho de compras.")
+                return
+        print(f"Produto {nome_produto.capitalize()} não encontrado no carrinho de compras.") #se o produto não for encontrado
+
+    def calcular_total(self): #calcula o total da compra
+        return sum(p.preco * p.quantidade for p in self.__produtos)
+
+    def exibir_itens(self): 
+        if not self.__produtos: #verifica se a lista de produtos está vazia
+            print("O carrinho de compras está vazio.")
+            return
+        print("-" * 50)
+        for p in self.__produtos:#mostra as informações de cada produto do carrinho e o valor total da compra
+            print(f" Produto: {p.nome.capitalize()}\nPreço: R${p.preco:.2f}\nDescrição: {p.descricao.capitalize()}\nQuantidade: {p.quantidade}")
+            print("-" * 50)
+        print(f"TOTAL: R${self.calcular_total():.2f}")
+
+def menu_principal(): #função do menu principal do programa
+
+    carrinho = CarrinhoDeCompras()
+    
+    while True: #looping do menu
+        print("\n===== CARRINHO DE COMPRAS =====")
+        print("1. Adicionar produto")
+        print("2. Remover produto")
+        print("3. Exibir itens do carrinho")
+        print("4. Consultar total da compra")
+        print("5. Sair")
+        opcao = input("Escolha uma opção (1-5): ")
+
+        if opcao == '1': #adicionar produto
+            print("\n===== ADICIONAR PRODUTO =====")
+            nome = input("Nome do produto: ")
+            descricao = input("Descrição do produto: ")
+
+            try: #tratamento de exceções para preço e quantidade
+                preco = float(input("Preço do produto: "))
+                quantidade = int(input("Quantidade do produto: "))
+                produto = Produto(nome, preco, descricao, quantidade) #para criar objeto Produto e adicionar ao carrinho
+                carrinho.adicionar_produto(produto)
+            except (TypeError, ValueError) as e:
+                print(f"Erro ao adicionar produto: {e}")
+
+        elif opcao == '2': #remover produto
+            print("\n===== REMOVER PRODUTO =====")
+            nome_produto = input("Nome do produto a ser removido: ")
+            try: #tratamento de exceções
+                carrinho.remover_produto(nome_produto)
+            except (TypeError, ValueError) as e:
+                print(f"Erro ao remover produto: {e}")
+
+        elif opcao == '3': #exibir produto
+            print("\n===== EXIBIR ITENS DO CARRINHO =====")
+            carrinho.exibir_itens()
+
+        elif opcao == '4': #consultar total
+            print("\n===== CONSULTAR TOTAL DA COMPRA =====")
+            total = carrinho.calcular_total()
+            print(f"Total da compra: R${total:.2f}")
+
+        elif opcao == '5': #sair do programa
+            print("\n===== FINALIZAR PROGRAMA =====")
+            print("Saindo do programa...")
+            break
+        else: #mensagem para opcao fora do intervalo
+            print("Opção inválida. Tente novamente.")
+
+if __name__ == "__main__":
+    menu_principal()
+
+'''
+IFB Campus Samambaia
+DSF Python noturno
+Aluna Sarah Vilanova Faria
+'''
